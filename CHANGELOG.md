@@ -6,6 +6,10 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed — the Settings hands-free page greyed out Pause while a microphone input could still run (#1036)
+
+- With the global stop off and the Head-Pointer paused, the Hands-free page showed "Paused" and disabled Pause ("Already paused."). The page has no facts about the Vocal Joystick, Mouth-Sound Switch or Vocal Morse, so one of them resumed on its own could still move the pointer or open the microphone while the page's own stop was unavailable. Pause now stays enabled in that state and makes the same `handsfree pause` call as everywhere else; it may do nothing when nothing else runs. With the global stop on, a full pause still disables Pause. No IPC, config or CLI change.
+
 ### Changed — hands-free stop lists say what a lost camera leaves you (#1018)
 
 - `yazses handsfree explain` and the Settings hands-free panel's "Ways to stop without pointing" now say, whenever a camera-driven input is on, that if the camera is lost stopping needs a keyboard, a terminal (`yazses stop`, `yazses handsfree pause`) or another person. Wording only: no behaviour, config key, IPC method or flag changed. The gap itself stays open for the co-design work (#814).

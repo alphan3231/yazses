@@ -233,6 +233,23 @@ def test_running_without_the_global_stop_is_not_called_active():
     assert any("global stop is off" in n for n in model.notes)
 
 
+def test_a_paused_head_pointer_without_the_global_stop_keeps_pause_enabled():
+    """#1036: without the gate the panel knows nothing about the microphone inputs.
+
+    A paused Head-Pointer is no proof that nothing Pause reaches is running: a Vocal Joystick
+    resumed on its own can still move the pointer, and ``handsfree pause`` stops it. So the
+    stop stays enabled and makes the same call as in every other state.
+    """
+    model = build_panel(
+        _inputs(safety=None, safety_cfg=False, headpointer=True, hp=_hp(paused=True))
+    )
+    assert model.banner.state is Overall.PAUSED
+    pause = model.action("pause")
+    assert pause.enabled and pause.why_disabled == ""
+    assert pause.ipc.method == "handsfree" and dict(pause.ipc.params) == {"action": "pause"}
+    assert model.action("resume").enabled
+
+
 def test_a_daemon_that_is_not_running_says_so_and_still_lets_you_change_settings():
     model = build_panel(_inputs(reachable=False, headpointer=True))
     assert model.banner.state is Overall.NOT_RUNNING

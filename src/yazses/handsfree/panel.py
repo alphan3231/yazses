@@ -752,10 +752,12 @@ def _actions(inputs: PanelInputs, banner: StateBanner) -> tuple[ActionSpec, ...]
     nothing = "YazSes is not running." if not reachable else "Nothing hands-free is running."
 
     # Stop. Enabled in every state in which something is running, and never gated on a
-    # camera signal: a stop that needs a healthy camera is not a stop.
+    # camera signal: a stop that needs a healthy camera is not a stop. Without the gate the
+    # panel has no facts about the microphone inputs (#1036), so a paused Head-Pointer does
+    # not prove that nothing Pause reaches is still running.
     if not running:
         pause_why = nothing
-    elif state is Overall.PAUSED:
+    elif state is Overall.PAUSED and gated:
         pause_why = "Already paused."
     else:
         pause_why = ""
